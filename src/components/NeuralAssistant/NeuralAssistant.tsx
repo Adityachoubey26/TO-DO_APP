@@ -341,44 +341,52 @@ export const NeuralAssistant = () => {
         </AnimatePresence>
 
         {/* 3D Floating Launcher */}
-        <motion.button
-          onClick={() => setIsOpen(!isOpen)}
-          onHoverStart={() => setIsHovered(true)}
-          onHoverEnd={() => setIsHovered(false)}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className={cn(
-            "relative flex items-center justify-center transition-all duration-500",
-            isOpen ? "w-14 h-14" : "w-16 h-16 md:w-20 md:h-20"
-          )}
+        <motion.div
+           initial={{ scale: 0, opacity: 0 }}
+           animate={{ scale: 1, opacity: 1 }}
+           transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.5 }}
+           className="relative"
         >
-          {/* Outer glowing ring */}
-          <div className={cn(
-            "absolute inset-0 rounded-full blur-[20px] transition-all duration-1000",
-            mode === 'focus' ? "bg-accent-purple/50" : 
-            mode === 'planner' ? "bg-accent-blue/50" :
-            mode === 'motivation' ? "bg-success/50" : "bg-accent-cyan/50"
-          )} />
-          
-          <div className="absolute inset-0 p-[2px] rounded-full bg-gradient-to-br from-white/20 to-transparent">
-            <div className="w-full h-full rounded-full bg-black/50 backdrop-blur-xl" />
-          </div>
+          <motion.button
+            onClick={() => setIsOpen(!isOpen)}
+            onHoverStart={() => setIsHovered(true)}
+            onHoverEnd={() => setIsHovered(false)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className={cn(
+              "relative flex items-center justify-center transition-all duration-500",
+              isOpen ? "w-14 h-14" : "w-16 h-16 md:w-20 md:h-20"
+            )}
+          >
+            {/* Outer glowing ring */}
+            <div className={cn(
+              "absolute inset-0 rounded-full blur-[20px] transition-all duration-1000",
+              mode === 'focus' ? "bg-accent-purple/50" : 
+              mode === 'planner' ? "bg-accent-blue/50" :
+              mode === 'motivation' ? "bg-success/50" : "bg-accent-cyan/50"
+            )} />
+            
+            <div className="absolute inset-0 p-[2px] rounded-full bg-gradient-to-br from-white/20 to-transparent">
+              <div className="w-full h-full rounded-full bg-black/50 backdrop-blur-xl" />
+            </div>
 
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-1 md:p-2 z-10">
-            <AssistantOrb isHovered={isHovered || isOpen} mode={mode} />
-          </div>
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-1 md:p-2 z-10">
+              <AssistantOrb isHovered={isHovered || isOpen} mode={mode} />
+            </div>
 
-          {!isOpen && (
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="absolute -top-8 right-0 bg-black/60 border border-white/10 px-3 py-1.5 rounded-lg backdrop-blur-md pointer-events-none shadow-lg shadow-black/50"
-            >
-              <div className="absolute w-2 h-2 bg-black/60 border-r border-b border-white/10 bottom-0 right-6 translate-y-1/2 rotate-45" />
-              <p className="text-[10px] font-mono whitespace-nowrap uppercase tracking-widest text-accent-cyan">Neural Sys Active</p>
-            </motion.div>
-          )}
-        </motion.button>
+            {!isOpen && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: [0, 1, 1, 0], y: [10, 0, 0, -10] }}
+                transition={{ duration: 4, times: [0, 0.2, 0.8, 1], delay: 1 }}
+                className="absolute -top-8 right-0 bg-black/60 border border-white/10 px-3 py-1.5 rounded-lg backdrop-blur-md pointer-events-none shadow-lg shadow-black/50"
+              >
+                <div className="absolute w-2 h-2 bg-black/60 border-r border-b border-white/10 bottom-0 right-6 translate-y-1/2 rotate-45" />
+                <p className="text-[10px] font-mono whitespace-nowrap uppercase tracking-widest text-accent-cyan">Copilot Connected</p>
+              </motion.div>
+            )}
+          </motion.button>
+        </motion.div>
       </div>
 
       {isOpen && (

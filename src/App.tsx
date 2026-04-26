@@ -152,8 +152,8 @@ function App() {
                 </Routes>
               </AnimatePresence>
 
-              {/* Global AI Floating Action */}
-              <NeuralAssistant />
+              {/* Global AI Floating Action (Hidden on Auth) */}
+              {location.pathname !== '/auth' && <NeuralAssistant />}
             </main>
           </div>
         )}

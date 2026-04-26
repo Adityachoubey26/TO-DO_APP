@@ -112,15 +112,22 @@ export const AuthScreen = () => {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 bg-mesh opacity-30" />
         <motion.div 
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 flex flex-col items-center"
         >
-           <div className="w-24 h-24 rounded-full border-2 border-accent-cyan/20 border-t-accent-cyan animate-spin flex items-center justify-center mb-8">
-              <ShieldCheck className="text-accent-cyan animate-pulse" size={32} />
+           <div className="w-24 h-24 rounded-full border-[3px] border-accent-cyan/10 border-t-accent-cyan animate-spin flex items-center justify-center mb-8 shadow-[0_0_30px_rgba(34,231,255,0.2)]">
+              <ShieldCheck className="text-accent-cyan" size={32} />
            </div>
-           <h2 className="text-3xl font-display font-bold neon-text uppercase mb-2">Authenticating Identity</h2>
-           <p className="text-white/40 font-mono tracking-[0.4em] text-xs uppercase">Please standby for sync...</p>
+           <h2 className="text-3xl font-display font-bold neon-text uppercase mb-3">Authenticating Identity</h2>
+           <motion.p 
+             animate={{ opacity: [0.3, 1, 0.3] }}
+             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+             className="text-accent-cyan font-mono tracking-[0.5em] text-[10px] uppercase"
+           >
+             Please standby for sync...
+           </motion.p>
         </motion.div>
       </div>
     );
@@ -130,8 +137,16 @@ export const AuthScreen = () => {
     <div className="min-h-screen relative flex flex-col md:items-center md:justify-center p-0 md:p-4 overflow-x-hidden">
       {/* Background Ambience */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-         <div className="absolute top-1/4 -left-1/4 w-[800px] h-[800px] bg-accent-blue/5 rounded-full blur-[120px]" />
-         <div className="absolute -bottom-1/4 -right-1/4 w-[600px] h-[600px] bg-accent-purple/5 rounded-full blur-[100px]" />
+         <motion.div 
+           animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.8, 0.5] }}
+           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+           className="absolute top-1/4 -left-1/4 w-[800px] h-[800px] bg-accent-blue/5 rounded-full blur-[120px]" 
+         />
+         <motion.div 
+           animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+           className="absolute -bottom-1/4 -right-1/4 w-[600px] h-[600px] bg-accent-purple/5 rounded-full blur-[100px]" 
+         />
          <div className="absolute inset-0 bg-mesh opacity-20" />
       </div>
 
@@ -139,10 +154,10 @@ export const AuthScreen = () => {
          
          {/* Adaptive Branding */}
          <div className="flex flex-col justify-center px-8 pt-12 pb-6 md:pr-12 md:p-0 md:pt-0 md:pb-0 relative">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
+             <motion.div
+              initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
             >
                <div className="flex items-center gap-3 text-accent-cyan font-mono text-[8px] md:text-[10px] tracking-[0.5em] uppercase mb-4 md:mb-6">
                   <Hexagon size={14} className="animate-spin-slow shrink-0" />
@@ -166,9 +181,9 @@ export const AuthScreen = () => {
 
          {/* Right: Auth Glass Panel */}
          <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
             className="p-4 md:p-0"
          >
            <GlassCard className="p-8 md:p-12 relative overflow-hidden bg-black/40 border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[32px] md:rounded-3xl">
@@ -200,15 +215,15 @@ export const AuthScreen = () => {
                       >
                          {mode === 'signup' && (
                            <div className="space-y-1">
-                              <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-1">Legal Identity</label>
-                              <div className="relative">
-                                 <User className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" size={18} />
+                              <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-accent-cyan">Legal Identity</label>
+                              <div className="relative group">
+                                 <User className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-accent-cyan transition-colors" size={18} />
                                  <input 
                                    type="text" 
                                    required 
                                    value={formData.name}
                                    onChange={e => setFormData({...formData, name: e.target.value})}
-                                   className="w-full bg-white/5 border border-white/10 focus:border-accent-cyan rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/20 outline-none transition-all font-medium text-sm md:text-base"
+                                   className="w-full bg-white/5 border border-white/10 focus:border-accent-cyan rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/20 outline-none transition-all duration-300 font-medium text-sm md:text-base focus:shadow-[0_0_20px_rgba(34,231,255,0.15)] focus:bg-white/10"
                                    placeholder="Aditya Choubey"
                                  />
                               </div>
@@ -216,30 +231,30 @@ export const AuthScreen = () => {
                          )}
 
                          <div className="space-y-1">
-                            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-1">Network Address</label>
-                            <div className="relative">
-                               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" size={18} />
+                            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-accent-cyan">Network Address</label>
+                            <div className="relative group">
+                               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-accent-cyan transition-colors" size={18} />
                                <input 
                                  type="email" 
                                  required 
                                  value={formData.email}
                                  onChange={e => setFormData({...formData, email: e.target.value})}
-                                 className="w-full bg-white/5 border border-white/10 focus:border-accent-cyan rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/20 outline-none transition-all font-medium text-sm md:text-base"
+                                 className="w-full bg-white/5 border border-white/10 focus:border-accent-cyan rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/20 outline-none transition-all duration-300 font-medium text-sm md:text-base focus:shadow-[0_0_20px_rgba(34,231,255,0.15)] focus:bg-white/10"
                                  placeholder="engineer@ecosystem.dev"
                                />
                             </div>
                          </div>
 
                          <div className="space-y-1">
-                            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-1">Security Key</label>
-                            <div className="relative">
-                               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" size={18} />
+                            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-accent-purple">Security Key</label>
+                            <div className="relative group">
+                               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-accent-purple transition-colors" size={18} />
                                <input 
                                  type={showPassword ? "text" : "password"} 
                                  required 
                                  value={formData.password}
                                  onChange={e => setFormData({...formData, password: e.target.value})}
-                                 className="w-full bg-white/5 border border-white/10 focus:border-accent-purple rounded-xl py-3 pl-12 pr-12 text-white placeholder:text-white/20 outline-none transition-all font-medium tracking-widest text-sm md:text-base"
+                                 className="w-full bg-white/5 border border-white/10 focus:border-accent-purple rounded-xl py-3 pl-12 pr-12 text-white placeholder:text-white/20 outline-none transition-all duration-300 font-medium tracking-widest text-sm md:text-base focus:shadow-[0_0_20px_rgba(139,92,255,0.15)] focus:bg-white/10"
                                  placeholder="••••••••"
                                />
                                <button 
@@ -346,6 +361,12 @@ export const AuthScreen = () => {
               </form>
            </GlassCard>
          </motion.div>
+      </div>
+
+      {/* System Status Indicator instead of Assistant */}
+      <div className="absolute bottom-6 right-6 flex items-center gap-3">
+         <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_10px_#00E59B]" />
+         <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-white/30">Identity Gateway Online</span>
       </div>
     </div>
   );
