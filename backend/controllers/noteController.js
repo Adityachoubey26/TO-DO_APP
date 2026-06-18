@@ -50,14 +50,18 @@ const updateNote = async (req, res) => {
       return res.status(403).json({ error: 'Unauthorized to modify this note.' });
     }
 
+    // Build update object dynamically to support partial updates
+    const updateFields = {};
+    const allowedFields = ['title', 'content', 'category', 'pinned'];
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        updateFields[field] = req.body[field];
+      }
+    });
+
     const updatedNote = await Note.findByIdAndUpdate(
       noteId,
-      {
-        title: req.body.title,
-        content: req.body.content,
-        category: req.body.category,
-        pinned: req.body.pinned
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

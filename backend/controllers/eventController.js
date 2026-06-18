@@ -54,14 +54,18 @@ const updateEvent = async (req, res) => {
       return res.status(403).json({ error: 'Unauthorized to modify this event buffer.' });
     }
 
+    // Build update object dynamically to support partial updates
+    const updateFields = {};
+    const allowedFields = ['title', 'date', 'type', 'description'];
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        updateFields[field] = req.body[field];
+      }
+    });
+
     const updatedEvent = await Event.findByIdAndUpdate(
       eventId,
-      {
-        title: req.body.title,
-        date: req.body.date,
-        type: req.body.type,
-        description: req.body.description
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

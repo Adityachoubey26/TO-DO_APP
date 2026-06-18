@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../../store/useAuthStore';
-import adityaPic from '../../assets/aditya_pic.jpeg';
-import { cn } from '../../utils/cn';
+import { Avatar } from '../../components/Avatar';
 
 export const MobileHeader = () => {
   const { currentUser } = useAuthStore();
@@ -31,18 +30,7 @@ export const MobileHeader = () => {
         </div>
         
         <div className="w-10 h-10 rounded-xl p-[1px] bg-gradient-to-br from-accent-cyan to-accent-purple overflow-hidden">
-          <div className="w-full h-full bg-background-dark rounded-[9px] flex items-center justify-center overflow-hidden">
-            {currentUser?.avatarUrl === 'aditya' ? (
-              <img src={adityaPic} alt="User" className="w-full h-full object-cover" />
-            ) : (
-              <div className={cn(
-                "w-full h-full bg-gradient-to-br",
-                currentUser?.avatarUrl === 'neural' ? "from-accent-blue to-accent-cyan" : 
-                currentUser?.avatarUrl === 'void' ? "from-accent-purple to-accent-pink" : 
-                "from-success to-accent-cyan"
-              )} />
-            )}
-          </div>
+          <Avatar id={currentUser?.avatarUrl} />
         </div>
       </div>
     </header>

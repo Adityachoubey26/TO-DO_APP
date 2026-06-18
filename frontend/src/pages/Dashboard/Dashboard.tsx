@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useAuthStore } from '../../store/useAuthStore';
-import adityaPic from '../../assets/aditya_pic.jpeg';
+import { Avatar } from '../../components/Avatar';
 import { cn } from '../../utils/cn';
 
 const Centerpiece = () => {
@@ -114,19 +114,7 @@ export const Dashboard = () => {
                <p className="text-accent-cyan text-xs md:text-sm font-display font-medium uppercase">{currentUser?.role || 'Core Architect'}</p>
             </div>
             <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl p-[1px] bg-gradient-to-br from-accent-cyan to-accent-purple overflow-hidden shadow-lg shadow-accent-cyan/10 shrink-0">
-               <div className="w-full h-full bg-background-dark rounded-[15px] flex items-center justify-center overflow-hidden">
-                  {currentUser?.avatarUrl === 'aditya' ? (
-                     <img src={adityaPic} alt={currentUser?.name} className="w-full h-full object-cover" />
-                  ) : currentUser?.avatarUrl === 'neural' ? (
-                     <div className="w-full h-full bg-gradient-to-br from-accent-blue to-accent-cyan" />
-                  ) : currentUser?.avatarUrl === 'void' ? (
-                     <div className="w-full h-full bg-gradient-to-br from-accent-purple to-accent-pink" />
-                  ) : currentUser?.avatarUrl === 'hacker' ? (
-                     <div className="w-full h-full bg-gradient-to-br from-success to-accent-cyan" />
-                  ) : (
-                     <img src={adityaPic} alt="Aditya" className="w-full h-full object-cover" />
-                  )}
-               </div>
+               <Avatar id={currentUser?.avatarUrl} />
             </div>
          </div>
       </header>
@@ -206,31 +194,65 @@ export const Dashboard = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <GlassCard className="md:col-span-2 bg-gradient-to-br from-white/5 to-accent-purple/5 p-6 md:p-8">
-          <div className="flex items-center justify-between mb-6 md:mb-8">
-            <h4 className="font-display font-bold text-lg md:text-xl flex items-center gap-3">
-              <Clock size={20} className="text-accent-purple" />
-              UPCOMING MISSIONS
-            </h4>
-            <button className="text-[8px] md:text-[10px] uppercase font-mono text-white/40 hover:text-accent-cyan transition-colors tracking-widest border-b border-transparent hover:border-accent-cyan pb-1">Intel</button>
-          </div>
-          <div className="space-y-3 md:space-y-4">
-            {activeTasks.length > 0 ? activeTasks.map((task) => (
-              <div key={task.id} className="flex items-center gap-4 p-3 md:p-4 rounded-xl md:rounded-2xl bg-black/20 border border-white/5 group hover:border-white/10 transition-all cursor-pointer">
-                <div className={cn(
-                  "w-1 h-6 md:w-1.5 md:h-8 rounded-full",
-                  task.priority === 'high' ? "bg-accent-pink shadow-[0_0_10px_#FF4FD8]" : 
-                  task.priority === 'medium' ? "bg-accent-purple shadow-[0_0_10px_#8B5CFF]" : 
-                  "bg-accent-blue shadow-[0_0_10px_#4F7CFF]"
-                )} />
-                <div className="flex-1">
-                  <p className="text-xs md:text-sm font-bold tracking-tight">{task.title}</p>
-                  <p className="text-[8px] md:text-[10px] text-white/40 uppercase font-mono tracking-widest">{task.dueDate}</p>
-                </div>
-                <ChevronRight size={16} className="text-white/10 group-hover:text-white transition-all transform group-hover:translate-x-1" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Left Side: Upcoming Missions */}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h4 className="font-display font-bold text-base md:text-lg flex items-center gap-2 text-left">
+                  <Clock size={18} className="text-accent-purple" />
+                  UPCOMING MISSIONS
+                </h4>
               </div>
-            )) : (
-              <div className="py-12 text-center text-white/10 font-mono text-[10px] uppercase tracking-widest">No Active Missions</div>
-            )}
+              <div className="space-y-3">
+                {activeTasks.length > 0 ? activeTasks.map((task) => (
+                  <div key={task.id} className="flex items-center gap-3 p-3 rounded-xl bg-black/20 border border-white/5 group hover:border-white/10 transition-all cursor-pointer">
+                    <div className={cn(
+                      "w-1 h-5 rounded-full shrink-0",
+                      task.priority === 'high' ? "bg-accent-pink shadow-[0_0_10px_#FF4FD8]" : 
+                      task.priority === 'medium' ? "bg-accent-purple shadow-[0_0_10px_#8B5CFF]" : 
+                      "bg-accent-blue shadow-[0_0_10px_#4F7CFF]"
+                    )} />
+                    <div className="flex-1 text-left min-w-0">
+                      <p className="text-xs font-bold truncate">{task.title}</p>
+                      <p className="text-[8px] font-mono text-white/40 uppercase tracking-widest">{task.dueDate || 'No deadline'}</p>
+                    </div>
+                    <ChevronRight size={14} className="text-white/10 group-hover:text-white transition-all transform group-hover:translate-x-1 shrink-0" />
+                  </div>
+                )) : (
+                  <div className="py-8 text-center text-white/10 font-mono text-[9px] uppercase tracking-widest">No Active Missions</div>
+                )}
+              </div>
+            </div>
+
+            {/* Right Side: Telemetry Activity Feed */}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h4 className="font-display font-bold text-base md:text-lg flex items-center gap-2 text-left">
+                  <Activity size={18} className="text-accent-cyan" />
+                  SYSTEM LOG ACTIVITY
+                </h4>
+              </div>
+              <div className="space-y-3 font-mono text-[9px] text-left">
+                {[
+                  { log: 'Database connection verified.', time: 'Just now', type: 'system' },
+                  { log: 'Identified node sync: synced notes list.', time: '12m ago', type: 'user' },
+                  { log: 'Deployed task node: MERN Auth Gates.', time: '45m ago', type: 'deploy' },
+                  { log: 'System telemetry handshake initialized.', time: '2h ago', type: 'system' }
+                ].map((item, index) => (
+                  <div key={index} className="flex justify-between items-start p-2 rounded-lg bg-white/5 border border-white/5 gap-2">
+                    <div className="min-w-0">
+                      <span className={cn(
+                        "font-bold mr-1.5",
+                        item.type === 'system' ? 'text-success' :
+                        item.type === 'user' ? 'text-accent-cyan' : 'text-accent-purple'
+                      )}>[{item.type.toUpperCase()}]</span>
+                      <span className="text-white/60">{item.log}</span>
+                    </div>
+                    <span className="text-white/20 whitespace-nowrap">{item.time}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </GlassCard>
 

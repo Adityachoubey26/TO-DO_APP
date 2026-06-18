@@ -22,7 +22,7 @@ import {
 import { GlassCard } from '../../components/GlassCard';
 import { useAppStore } from '../../store/useAppStore';
 import { useAuthStore } from '../../store/useAuthStore';
-import userAvatar from '../../assets/aditya_pic.jpeg';
+import { Avatar } from '../../components/Avatar';
 import { cn } from '../../utils/cn';
 import { NeuralDrone } from '../../components/Visuals/Mascots';
 
@@ -78,18 +78,8 @@ export const IdentityProfile = () => {
            />
            
            <div className="w-32 h-32 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-background-dark relative z-10 shadow-[0_0_40px_rgba(34,231,255,0.4)] bg-black">
-              {currentUser?.avatarUrl === 'aditya' ? (
-                <img src={userAvatar} alt={currentUser?.name} className="w-full h-full object-cover" />
-              ) : currentUser?.avatarUrl === 'neural' ? (
-                <div className="w-full h-full bg-gradient-to-br from-accent-blue to-accent-cyan" />
-              ) : currentUser?.avatarUrl === 'void' ? (
-                <div className="w-full h-full bg-gradient-to-br from-accent-purple to-accent-pink" />
-              ) : currentUser?.avatarUrl === 'hacker' ? (
-                <div className="w-full h-full bg-gradient-to-br from-success to-accent-cyan" />
-              ) : (
-                <img src={userAvatar} alt="Aditya" className="w-full h-full object-cover" />
-              )}
-           </div>
+               <Avatar id={currentUser?.avatarUrl} />
+            </div>
            
            {/* Identity Companion Mascot */}
            <div className="absolute -top-10 -right-10 z-20">

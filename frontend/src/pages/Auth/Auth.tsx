@@ -19,20 +19,13 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { GlassCard } from '../../components/GlassCard';
 import { cn } from '../../utils/cn';
-import adityaPic from '../../assets/aditya_pic.jpeg';
+import { PRESET_AVATARS, Avatar } from '../../components/Avatar';
 
 const GOALS = [
   { id: 'Placement', icon: Briefcase, color: 'text-accent-pink' },
   { id: 'Hackathons', icon: Zap, color: 'text-accent-cyan' },
   { id: 'Deep Work', icon: Target, color: 'text-accent-purple' },
   { id: 'System Design', icon: Code2, color: 'text-accent-blue' }
-];
-
-const PRESET_AVATARS = [
-  { id: 'aditya', src: adityaPic },
-  { id: 'neural', type: 'gradient', from: 'from-accent-blue', to: 'to-accent-cyan' },
-  { id: 'void', type: 'gradient', from: 'from-accent-purple', to: 'to-accent-pink' },
-  { id: 'hacker', type: 'gradient', from: 'from-success', to: 'to-accent-cyan' }
 ];
 
 export const AuthScreen = () => {
@@ -52,7 +45,7 @@ export const AuthScreen = () => {
     password: '',
     role: 'Student',
     goals: [] as string[],
-    avatarUrl: 'aditya',
+    avatarUrl: 'cyber-male',
   });
 
   // Redirect if already logged in natively
@@ -317,26 +310,30 @@ export const AuthScreen = () => {
                          <div className="text-center mb-4">
                             <ShieldCheck className="text-accent-purple mx-auto mb-3" size={24} />
                             <h3 className="text-lg font-display font-bold uppercase mb-1">Select Identity Node</h3>
-                            <p className="text-[8px] font-mono text-white/40 tracking-widest uppercase">Neural avatar</p>
+                            <p className="text-[8px] font-mono text-white/40 tracking-widest uppercase">Choose Avatar</p>
                          </div>
 
-                         <div className="grid grid-cols-2 gap-3">
+                         <div className="grid grid-cols-4 gap-3">
                             {PRESET_AVATARS.map((av) => (
-                               <div 
+                               <motion.div 
                                  key={av.id}
                                  onClick={() => setFormData({...formData, avatarUrl: av.id})}
+                                 whileHover={{ scale: 1.08 }}
+                                 whileTap={{ scale: 0.95 }}
                                  className={cn(
-                                   "aspect-square rounded-2xl flex items-center justify-center p-1 cursor-pointer transition-all border-2",
-                                   formData.avatarUrl === av.id ? "border-accent-cyan bg-accent-cyan/10" : "border-transparent bg-white/5 hover:border-white/10"
+                                   "aspect-square rounded-2xl flex items-center justify-center p-1 cursor-pointer transition-all border-2 relative group",
+                                   formData.avatarUrl === av.id 
+                                     ? "border-accent-cyan bg-accent-cyan/15 shadow-[0_0_20px_rgba(34,231,255,0.4)]" 
+                                     : "border-transparent bg-white/5 hover:border-white/10"
                                  )}
                                >
-                                 <div className={cn(
-                                    "w-full h-full rounded-xl overflow-hidden",
-                                    av.type === 'gradient' ? `bg-gradient-to-br ${av.from} ${av.to}` : ''
-                                 )}>
-                                    {av.src ? <img src={av.src} alt={av.id} className="w-full h-full object-cover" /> : null}
+                                 <div className="w-full h-full rounded-xl overflow-hidden relative">
+                                    <Avatar id={av.id} />
                                  </div>
-                               </div>
+                                 <div className="absolute left-1/2 -bottom-8 -translate-x-1/2 bg-black/90 border border-white/10 rounded px-1.5 py-0.5 text-[8px] uppercase tracking-widest pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
+                                   {av.name}
+                                 </div>
+                               </motion.div>
                             ))}
                          </div>
                       </motion.div>

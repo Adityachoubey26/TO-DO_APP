@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const BASE_URL = import.meta.env.VITE_API_URL || 'https://to-do-app-1fkr.onrender.com/api';
 
 interface RequestOptions extends RequestInit {
   body?: any;
@@ -30,6 +30,12 @@ async function request(path: string, options: RequestOptions = {}) {
   const response = await fetch(url, config);
   
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      localStorage.removeItem('acos_token');
+      if (window.location.pathname !== '/auth' && window.location.pathname !== '/') {
+        window.location.href = '/auth';
+      }
+    }
     const errorData = await response.json().catch(() => ({}));
     throw new Error(errorData.error || `HTTP error! Status: ${response.status}`);
   }

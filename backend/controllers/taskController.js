@@ -57,17 +57,18 @@ const updateTask = async (req, res) => {
       return res.status(403).json({ error: 'Unauthorized to modify this task node.' });
     }
 
+    // Build update object dynamically to support partial updates
+    const updateFields = {};
+    const allowedFields = ['title', 'description', 'status', 'priority', 'dueDate', 'tags', 'subtasks'];
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        updateFields[field] = req.body[field];
+      }
+    });
+
     const updatedTask = await Task.findByIdAndUpdate(
       taskId,
-      {
-        title: req.body.title,
-        description: req.body.description,
-        status: req.body.status,
-        priority: req.body.priority,
-        dueDate: req.body.dueDate,
-        tags: req.body.tags,
-        subtasks: req.body.subtasks
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

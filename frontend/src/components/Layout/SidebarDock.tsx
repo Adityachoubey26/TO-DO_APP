@@ -13,7 +13,8 @@ import {
 import { NavLink } from 'react-router-dom';
 import { cn } from '../../utils/cn';
 import { useAppStore } from '../../store/useAppStore';
-import adityaPic from '../../assets/aditya_pic.jpeg';
+import { useAuthStore } from '../../store/useAuthStore';
+import { Avatar } from '../Avatar';
 
 const NavItem = ({ to, icon: Icon, label }: { to: string, icon: any, label: string }) => {
   return (
@@ -46,6 +47,7 @@ const NavItem = ({ to, icon: Icon, label }: { to: string, icon: any, label: stri
 
 export const SidebarDock = () => {
   const { openQuickEntry } = useAppStore();
+  const { currentUser } = useAuthStore();
 
   return (
     <nav className="fixed md:left-6 md:top-1/2 md:-translate-y-1/2 bottom-4 md:bottom-auto left-4 right-4 md:right-auto z-50 flex flex-row md:flex-col items-center justify-between md:justify-center gap-1 md:gap-4 py-2 md:py-6 px-4 md:px-3 glass-card bg-black/80 md:bg-black/60 md:border-white/5 border-white/10 md:h-auto overflow-x-auto hide-scrollbar md:overflow-visible">
@@ -53,7 +55,7 @@ export const SidebarDock = () => {
       {/* User Avatar - Desktop Only */}
       <div className="hidden md:block mb-4 relative group shrink-0">
         <div className="w-12 h-12 flex items-center justify-center rounded-xl relative overflow-hidden border border-white/10">
-          <img src={adityaPic} alt="Aditya" className="w-full h-full object-cover z-10" />
+          <Avatar id={currentUser?.avatarUrl} />
           <motion.div 
             animate={{ 
               rotate: 360,
