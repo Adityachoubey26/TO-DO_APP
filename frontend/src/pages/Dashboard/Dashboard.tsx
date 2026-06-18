@@ -98,7 +98,7 @@ const Centerpiece = () => {
 export const Dashboard = () => {
   const { userStats, tasks, openQuickEntry } = useAppStore();
   const { currentUser } = useAuthStore();
-  const activeTasks = tasks.filter(t => t.status !== 'done').slice(0, 3);
+  const activeTasks = tasks.filter(t => t.status !== 'completed').slice(0, 3);
 
   return (
     <div className="p-4 pt-6 pb-28 md:p-8 md:pl-40 max-w-[1600px] mx-auto space-y-6 md:space-y-12">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, 
@@ -10,7 +10,8 @@ import {
   Calendar,
   Grid,
   List as ListIcon,
-  ChevronLeft
+  ChevronLeft,
+  Check
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { useAppStore } from '../../store/useAppStore';
@@ -25,6 +26,11 @@ export const BrainVault = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
+  // Local buffers for notes edits
+  const [localTitle, setLocalTitle] = useState('');
+  const [localContent, setLocalContent] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
   const filteredNotes = notes.filter(n => 
     n.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
     n.content.toLowerCase().includes(searchQuery.toLowerCase())
@@ -32,8 +38,30 @@ export const BrainVault = () => {
 
   const selectedNote = notes.find(n => n.id === selectedNoteId);
 
+  // Set local state when selected note changes or edit is toggled
+  useEffect(() => {
+    if (selectedNote) {
+      setLocalTitle(selectedNote.title);
+      setLocalContent(selectedNote.content);
+    }
+  }, [selectedNoteId, selectedNote]);
+
   const handleCreate = () => {
     openQuickEntry('note');
+  };
+
+  const toggleEditMode = async () => {
+    if (isEditing) {
+      // Save sequence
+      if (selectedNoteId) {
+        setIsSaving(true);
+        await updateNote(selectedNoteId, { title: localTitle, content: localContent });
+        setIsSaving(false);
+      }
+      setIsEditing(false);
+    } else {
+      setIsEditing(true);
+    }
   };
 
   return (
@@ -116,8 +144,8 @@ export const BrainVault = () => {
                        </div>
                        {note.pinned && <Pin size={14} className="text-accent-pink" />}
                     </div>
-                    <h3 className="text-lg md:text-xl font-display font-bold mb-2 group-hover:neon-text transition-all leading-tight">{note.title}</h3>
-                    <p className="text-white/30 text-[10px] md:text-xs line-clamp-3 font-mono leading-relaxed mb-4">
+                    <h3 className="text-lg md:text-xl font-display font-bold mb-2 group-hover:neon-text transition-all leading-tight text-left">{note.title}</h3>
+                    <p className="text-white/30 text-[10px] md:text-xs line-clamp-3 font-mono leading-relaxed mb-4 text-left">
                        {note.content.replace(/[#*`]/g, '')}
                     </p>
                     <div className="flex items-center justify-between pt-3 md:pt-4 border-t border-white/5">
@@ -154,13 +182,16 @@ export const BrainVault = () => {
                    </button>
                    <div className="flex gap-2 md:gap-4">
                       <button 
-                         onClick={() => setIsEditing(!isEditing)}
+                         onClick={toggleEditMode}
                          className={cn(
                            "glass-button px-3 md:px-4 py-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest",
                            isEditing ? "bg-success/20 text-success border-success/30" : "text-white/40"
                          )}
                       >
-                         <Edit3 size={14} /> <span className="hidden sm:inline">{isEditing ? 'SAVING...' : 'EDIT'}</span>
+                         {isEditing ? <Check size={14} /> : <Edit3 size={14} />} 
+                         <span className="hidden sm:inline">
+                           {isSaving ? 'SAVING...' : isEditing ? 'SAVE' : 'EDIT'}
+                         </span>
                       </button>
                       <button 
                          onClick={() => { if(window.confirm('Erase Entry?')) { deleteNote(selectedNoteId); setSelectedNoteId(null); } }}
@@ -177,19 +208,19 @@ export const BrainVault = () => {
                          <input 
                             type="text" 
                             className="w-full bg-transparent text-3xl md:text-4xl font-display font-bold text-white focus:outline-none placeholder:text-white/10"
-                            value={selectedNote?.title}
-                            onChange={(e) => updateNote(selectedNoteId, { title: e.target.value })}
+                            value={localTitle}
+                            onChange={(e) => setLocalTitle(e.target.value)}
                             placeholder="ENTRY_TITLE..."
                          />
                          <textarea 
                             className="w-full h-[calc(100%-100px)] bg-transparent text-base md:text-lg font-mono text-white/60 focus:outline-none resize-none leading-relaxed placeholder:text-white/5"
-                            value={selectedNote?.content}
-                            onChange={(e) => updateNote(selectedNoteId, { content: e.target.value })}
+                            value={localContent}
+                            onChange={(e) => setLocalContent(e.target.value)}
                             placeholder="BEGIN_BRAIN_DUMP..."
                          />
                       </div>
                    ) : (
-                      <div className="prose prose-invert max-w-none px-2 p-1">
+                      <div className="prose prose-invert max-w-none px-2 p-1 text-left">
                          <h1 className="text-3xl md:text-5xl font-display font-bold mb-6 md:mb-8 neon-text uppercase tracking-tight leading-tight">{selectedNote?.title}</h1>
                          <div className="text-base md:text-lg font-mono text-white/60 leading-relaxed whitespace-pre-wrap">
                             <ReactMarkdown>{selectedNote?.content || ''}</ReactMarkdown>

@@ -20,6 +20,7 @@ import { AuthScreen } from './pages/Auth/Auth';
 import { Settings } from './pages/Settings/Settings';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAuthStore } from './store/useAuthStore';
+import { LandingPage } from './pages/Landing/Landing';
 
 import { GlobalAmbient } from './components/Visuals/GlobalAmbient';
 
@@ -36,66 +37,32 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => (
   </motion.div>
 );
 
-// Initial empty state template for new users
-const initialAppState = {
-// ... preserving the rest implicitly by just keeping it intact ...
-  tasks: [],
-  notes: [],
-  events: [],
-  userStats: { xp: 0, level: 1, streak: 0, tasksCompleted: 0 },
-  achievements: [
-    { id: 'a1', title: 'Deep Work Master', description: 'Complete 10 Focus sessions', icon: 'zap', unlocked: false, progress: 0 },
-    { id: 'a2', title: 'Architect of Order', description: 'Create 50 tasks', icon: 'layout', unlocked: false, progress: 0 },
-    { id: 'a3', title: 'Time bender', description: 'Maintain 7 day streak', icon: 'clock', unlocked: false, progress: 0 }
-  ]
-};
-
 function App() {
-  const { isLoading, isQuickEntryOpen, quickEntryType, closeQuickEntry, openQuickEntry, theme } = useAppStore();
-  const { currentUser } = useAuthStore();
+  const { 
+    isLoading: isAppLoading, 
+    isQuickEntryOpen, 
+    quickEntryType, 
+    closeQuickEntry, 
+    openQuickEntry, 
+    theme,
+    fetchInitialData 
+  } = useAppStore();
+  const { currentUser, checkAuth, isLoading: isAuthLoading } = useAuthStore();
   const location = useLocation();
 
-  // Data Isolation: Sync useAppStore with localStorage based on currentUser
+  // 1. Session verification on boot
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  // 2. Fetch database data when currentUser becomes active
   useEffect(() => {
     if (currentUser?.id) {
-      const savedData = localStorage.getItem(`acos_data_${currentUser.id}`);
-      if (savedData) {
-         try {
-           const parsed = JSON.parse(savedData);
-           useAppStore.setState({
-             tasks: parsed.tasks || [],
-             notes: parsed.notes || [],
-             events: parsed.events || [],
-             userStats: parsed.userStats || initialAppState.userStats,
-             achievements: parsed.achievements || initialAppState.achievements
-           });
-         } catch(e) {
-           console.error("Failed to parse user data", e);
-         }
-      } else {
-         useAppStore.setState(initialAppState);
-      }
+      fetchInitialData();
     }
-  }, [currentUser?.id]);
+  }, [currentUser?.id, fetchInitialData]);
 
-  useEffect(() => {
-    if (!currentUser?.id) return;
-    
-    // Subscribe to store changes and save to local storage
-    const unsub = useAppStore.subscribe((state) => {
-      const dataToSave = {
-        tasks: state.tasks,
-        notes: state.notes,
-        events: state.events,
-        userStats: state.userStats,
-        achievements: state.achievements
-      };
-      localStorage.setItem(`acos_data_${currentUser.id}`, JSON.stringify(dataToSave));
-    });
-    
-    return () => unsub();
-  }, [currentUser?.id]);
-
+  // 3. Command Key binding to open Quick Entry (Ctrl + K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
@@ -107,17 +74,22 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [openQuickEntry]);
 
-  // Handle application of theme to body to ensure backgrounds stretch completely
+  // 4. Handle application of theme to body to ensure backgrounds stretch completely
   useEffect(() => {
     document.body.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Render
+  // Pages outside the system operating system container
+  const isOuterPage = location.pathname === '/' || location.pathname === '/auth';
+  
+  // Show system bootloader while verifying tokens or loading user records
+  const isBooting = isAuthLoading || (currentUser && isAppLoading);
+
   return (
     <div className="min-h-screen text-white selection:bg-accent-blue/30 selection:text-white transition-colors duration-1000 overflow-x-hidden relative">
       <GlobalAmbient />
       
-      {location.pathname !== '/auth' && (
+      {!isOuterPage && (
         <QuickEntryModal 
           isOpen={isQuickEntryOpen} 
           onClose={closeQuickEntry} 
@@ -126,20 +98,22 @@ function App() {
       )}
       
       <AnimatePresence mode="wait">
-        {isLoading ? (
+        {isBooting ? (
           <BootLoader key="loader" />
         ) : (
           <div className="relative flex flex-col md:flex-row min-h-screen">
-            {location.pathname !== '/auth' && <MobileHeader />}
-            {location.pathname !== '/auth' && <SidebarDock />}
+            {!isOuterPage && <MobileHeader />}
+            {!isOuterPage && <SidebarDock />}
             
             <main className="flex-1 relative z-10 overflow-x-hidden">
               <AnimatePresence mode="wait" initial={false}>
                 <Routes location={location} key={location.pathname}>
+                  {/* Public Gateways */}
+                  <Route path="/" element={<PageWrapper><LandingPage /></PageWrapper>} />
                   <Route path="/auth" element={<PageWrapper><AuthScreen /></PageWrapper>} />
                   
-                  {/* Protected OS Space */}
-                  <Route path="/" element={<ProtectedRoute><PageWrapper><Dashboard /></PageWrapper></ProtectedRoute>} />
+                  {/* Protected Command Center Spaces */}
+                  <Route path="/dashboard" element={<ProtectedRoute><PageWrapper><Dashboard /></PageWrapper></ProtectedRoute>} />
                   <Route path="/missions" element={<ProtectedRoute><PageWrapper><MissionBoard /></PageWrapper></ProtectedRoute>} />
                   <Route path="/focus" element={<ProtectedRoute><PageWrapper><FocusChamber /></PageWrapper></ProtectedRoute>} />
                   <Route path="/notes" element={<ProtectedRoute><PageWrapper><BrainVault /></PageWrapper></ProtectedRoute>} />
@@ -152,8 +126,8 @@ function App() {
                 </Routes>
               </AnimatePresence>
 
-              {/* Global AI Floating Action (Hidden on Auth) */}
-              {location.pathname !== '/auth' && <NeuralAssistant />}
+              {/* Floating Neural Mascot AI */}
+              {!isOuterPage && <NeuralAssistant />}
             </main>
           </div>
         )}

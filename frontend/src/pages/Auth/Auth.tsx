@@ -58,7 +58,7 @@ export const AuthScreen = () => {
   // Redirect if already logged in natively
   useEffect(() => {
     if (currentUser && !isAuthenticating) {
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     }
   }, [currentUser, isAuthenticating, navigate]);
 
@@ -68,15 +68,18 @@ export const AuthScreen = () => {
     
     if (mode === 'login') {
       setIsAuthenticating(true);
-      setTimeout(() => {
-        const success = login(formData.email, formData.password);
+      try {
+        const success = await login(formData.email, formData.password);
         if (success) {
-          navigate('/');
+          navigate('/dashboard');
         } else {
           setError('Invalid initialization credentials.');
           setIsAuthenticating(false);
         }
-      }, 1500);
+      } catch (err: any) {
+        setError(err.message || 'Invalid initialization credentials.');
+        setIsAuthenticating(false);
+      }
     } else {
       if (step < 3) {
         setStep(step + 1);
@@ -84,8 +87,8 @@ export const AuthScreen = () => {
       }
       // Final Signup Step
       setIsAuthenticating(true);
-      setTimeout(() => {
-        signup({
+      try {
+        await signup({
           name: formData.name,
           email: formData.email,
           password: formData.password,
@@ -93,8 +96,11 @@ export const AuthScreen = () => {
           goals: formData.goals,
           avatarUrl: formData.avatarUrl,
         });
-        navigate('/');
-      }, 2000);
+        navigate('/dashboard');
+      } catch (err: any) {
+        setError(err.message || 'System initialization failed.');
+        setIsAuthenticating(false);
+      }
     }
   };
 

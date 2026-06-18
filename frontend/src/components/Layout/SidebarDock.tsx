@@ -66,7 +66,7 @@ export const SidebarDock = () => {
       </div>
 
       <div className="flex flex-row md:flex-col gap-1 md:gap-2 items-center flex-1 md:flex-none justify-evenly md:justify-start">
-        <NavItem to="/" icon={LayoutDashboard} label="Center" />
+        <NavItem to="/dashboard" icon={LayoutDashboard} label="Center" />
         <NavItem to="/missions" icon={Target} label="Missions" />
         
         {/* Mobile Quick Action - Central Pulse Button */}
